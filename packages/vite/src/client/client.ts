@@ -220,6 +220,10 @@ async function handleMessage(payload: HotPayload) {
 
           // css-update
           // this is only sent when a css file referenced with <link> is updated
+          // a client in a worker has no document, so it has no <link> to swap
+          if (!hasDocument) {
+            return
+          }
           const { path, timestamp } = update
           const searchUrl = cleanUrl(path)
           // can't use querySelector with `[href*=]` here since the link may be
