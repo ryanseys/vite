@@ -460,6 +460,24 @@ if (!isBuild) {
     await expect.poll(() => page.locator('link').count()).toBe(1)
   })
 
+  test(
+    'CSS update reaches a worker that loads the client',
+    cssLinkUnsupported,
+    async () => {
+      await page.goto(viteTestUrl + '/css-link-worker/index.html')
+      const el = page.locator('.worker-css-update')
+      await expect.poll(() => el.textContent()).toBe('connected')
+
+      editFile('css-link-worker/style.css', (code) =>
+        code.replace('rgb(0, 0, 0)', 'rgb(255, 0, 0)'),
+      )
+      // the worker's client finished the update, so it reports it
+      await expect.poll(() => el.textContent()).toBe('css-update')
+      // and the page still swapped its own <link>
+      await expect.poll(() => getColor(el)).toBe('red')
+    },
+  )
+
   test('not loaded dynamic import', async () => {
     await page.goto(viteTestUrl + '/counter/index.html', { waitUntil: 'load' })
 
